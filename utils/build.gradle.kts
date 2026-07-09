@@ -46,6 +46,11 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        unitTests.all {
+            it.useJUnitPlatform()
+        }
+    }
 }
 
 java {
@@ -63,4 +68,5 @@ dependencies {
     implementation(libs.firebase.crashlytics.ktx)
     implementation(libs.logging)
     implementation(libs.material)
+    testImplementation(libs.kotlin.test)
 }
