@@ -14,7 +14,9 @@ import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Text
 import dev.aaa1115910.bv.network.VlcLibsApi
 import dev.aaa1115910.bv.player.BuildConfig
+import dev.aaa1115910.bv.util.fException
 import dev.aaa1115910.bv.util.toast
+import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.content.ProgressListener
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -22,6 +24,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 import java.util.zip.ZipInputStream
+
+private val logger = KotlinLogging.logger { }
 
 @Composable
 fun LibVLCDownloaderDialog(
@@ -96,7 +100,7 @@ fun LibVLCDownloaderDialog(
                 withContext(Dispatchers.Main) {
                     "LibVLC 安装失败: ${it.message}".toast(context)
                 }
-                it.printStackTrace()
+                logger.fException(it) { "Install LibVLC failed" }
             }
 
             processing = false

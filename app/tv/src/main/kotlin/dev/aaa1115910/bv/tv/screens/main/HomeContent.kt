@@ -20,6 +20,7 @@ import dev.aaa1115910.bv.tv.screens.main.home.PopularScreen
 import dev.aaa1115910.bv.tv.screens.main.home.RecommendScreen
 import dev.aaa1115910.bv.util.Prefs
 import dev.aaa1115910.bv.util.fInfo
+import dev.aaa1115910.bv.util.fWarn
 import dev.aaa1115910.bv.util.requestFocus
 import dev.aaa1115910.bv.viewmodel.UserViewModel
 import dev.aaa1115910.bv.viewmodel.home.DynamicViewModel
@@ -151,7 +152,7 @@ fun HomeContent(
                         tabList.add(it)
                     }
                 } catch (e: Exception) {
-                    // 忽略无效条目
+                    logger.fWarn { "Ignore invalid home tab order entry '$ordinal': ${e.message}" }
                 }
             }
 

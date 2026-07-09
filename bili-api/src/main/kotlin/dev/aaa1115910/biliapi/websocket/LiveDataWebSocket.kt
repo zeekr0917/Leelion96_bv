@@ -118,7 +118,10 @@ object LiveDataWebSocket {
             }
         }
         job.invokeOnCompletion {
-            it?.printStackTrace()
+            when (it) {
+                null, is CancellationException -> {}
+                else -> logger.warn(it) { "Live websocket completed exceptionally: ${it.message}" }
+            }
         }
     }
 

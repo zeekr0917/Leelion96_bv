@@ -18,6 +18,7 @@ import dev.aaa1115910.biliapi.http.BiliHttpApi
 import dev.aaa1115910.biliapi.http.entity.user.FollowAction
 import dev.aaa1115910.biliapi.http.entity.user.FollowActionSource
 import dev.aaa1115910.biliapi.http.entity.user.RelationType
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -28,6 +29,8 @@ class UserRepository(
     private val authRepository: AuthRepository,
     private val channelRepository: ChannelRepository
 ) {
+    private val logger = KotlinLogging.logger { }
+
     private val dynamicStub
         get() = runCatching {
             DynamicGrpcKt.DynamicCoroutineStub(channelRepository.defaultChannel!!)
@@ -100,7 +103,7 @@ class UserRepository(
                 RelationType.BothFollowed
             ).contains(response.relation.attribute)
         }.onFailure {
-            it.printStackTrace()
+            logger.warn(it) { "Check following state failed [mid=$mid]: ${it.message}" }
         }.getOrNull()
     }
 
@@ -128,7 +131,7 @@ class UserRepository(
             }.getResponseData()
             response.following
         }.onFailure {
-            it.printStackTrace()
+            logger.warn(it) { "Get following up count failed [mid=$mid]: ${it.message}" }
         }.getOrNull() ?: 0
     }
 
