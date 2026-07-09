@@ -1,5 +1,6 @@
 package dev.aaa1115910.biliapi.entity.user
 
+import dev.aaa1115910.biliapi.util.convertStringTimeToSeconds
 import java.util.Date
 
 data class SpaceVideoData(
@@ -52,7 +53,7 @@ data class SpaceVideo(
                 title = spaceVideoItem.title,
                 cover = spaceVideoItem.pic,
                 author = spaceVideoItem.author,
-                duration = convertMmSsToSeconds(spaceVideoItem.length),
+                duration = spaceVideoItem.length.convertStringTimeToSeconds(),
                 play = spaceVideoItem.play,
                 danmaku = spaceVideoItem.videoReview,
                 publishDate = Date(spaceVideoItem.created * 1000L)
@@ -71,13 +72,6 @@ data class SpaceVideo(
                 publishDate = Date(spaceVideoItem.ctime * 1000L)
             )
     }
-}
-
-private fun convertMmSsToSeconds(time: String): Int {
-    val parts = time.split(":")
-    val minutes = parts[0].toInt()
-    val seconds = parts[1].toInt()
-    return (minutes * 60) + seconds
 }
 
 enum class SpaceVideoOrder(val value: String) {

@@ -9,6 +9,7 @@ import dev.aaa1115910.biliapi.entity.search.Hotword
 import dev.aaa1115910.biliapi.grpc.utils.handleGrpcException
 import dev.aaa1115910.biliapi.http.BiliHttpApi
 import dev.aaa1115910.biliapi.http.BiliHttpProxyApi
+import dev.aaa1115910.biliapi.util.convertStringTimeToSeconds
 
 class SearchRepository(
     private val authRepository: AuthRepository,
@@ -323,7 +324,7 @@ data class SearchTypeResult(
                     title = video.title,
                     cover = "https:${video.pic}",
                     author = video.author,
-                    duration = convertStringTimeToSeconds(video.duration),
+                    duration = video.duration.convertStringTimeToSeconds(),
                     play = video.play,
                     danmaku = video.danmaku
                 )
@@ -335,7 +336,7 @@ data class SearchTypeResult(
                     title = video.av.title,
                     cover = video.av.cover,
                     author = video.av.author,
-                    duration = convertStringTimeToSeconds(video.av.duration),
+                    duration = video.av.duration.convertStringTimeToSeconds(),
                     play = video.av.play,
                     danmaku = video.av.danmaku
                 )
@@ -391,12 +392,4 @@ data class SearchTypeResult(
                 )
         }
     }
-}
-
-private fun convertStringTimeToSeconds(time: String): Int {
-    val parts = time.split(":")
-    val hours = if (parts.size == 3) parts[0].toInt() else 0
-    val minutes = parts[parts.size - 2].toInt()
-    val seconds = parts[parts.size - 1].toInt()
-    return (hours * 3600) + (minutes * 60) + seconds
 }
