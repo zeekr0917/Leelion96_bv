@@ -18,6 +18,7 @@ import dev.aaa1115910.biliapi.entity.video.VideoShot
 import dev.aaa1115910.biliapi.grpc.utils.handleGrpcException
 import dev.aaa1115910.biliapi.http.BiliHttpApi
 import dev.aaa1115910.biliapi.http.BiliHttpProxyApi
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -28,6 +29,8 @@ class VideoPlayRepository(
     private val authRepository: AuthRepository,
     private val channelRepository: ChannelRepository
 ) {
+    private val logger = KotlinLogging.logger { }
+
     private val playerStub
         get() = runCatching {
             PlayerGrpcKt.PlayerCoroutineStub(channelRepository.defaultChannel!!)
@@ -91,8 +94,7 @@ class VideoPlayRepository(
                                 // dont throw
                                 runCatching { handleGrpcException(it) }
                                     .onFailure {
-                                        println("get play data failed: [aid=$aid, cid=$cid, preferCodec=$codecType, preferApiType=$preferApiType]")
-                                        it.printStackTrace()
+                                        logger.warn(it) { "get play data failed: [aid=$aid, cid=$cid, preferCodec=$codecType, preferApiType=$preferApiType]: ${it.message}" }
                                     }
                             }.getOrNull()
                             playUniteReply
@@ -179,8 +181,7 @@ class VideoPlayRepository(
                                 // dont throw
                                 runCatching { handleGrpcException(it) }
                                     .onFailure {
-                                        println("get pgc play data failed: [aid=$aid, cid=$cid, epid=$epid, preferCodec=$codecType, preferApiType=$preferApiType]")
-                                        it.printStackTrace()
+                                        logger.warn(it) { "get pgc play data failed: [aid=$aid, cid=$cid, epid=$epid, preferCodec=$codecType, preferApiType=$preferApiType]: ${it.message}" }
                                     }
                             }.getOrNull()
                             playReply

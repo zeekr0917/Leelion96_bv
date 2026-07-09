@@ -43,6 +43,7 @@ import dev.aaa1115910.biliapi.repositories.VideoDetailRepository
 import dev.aaa1115910.bv.BuildConfig
 import dev.aaa1115910.bv.util.OnBottomReached
 import dev.aaa1115910.bv.util.Prefs
+import dev.aaa1115910.bv.util.fException
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -90,7 +91,7 @@ fun ReplySheetScaffold(
                     if (comment == null) comment = commentRepliesData.rootComment
                     replies.addAll(commentRepliesData.replies)
                 }.onFailure {
-                    it.printStackTrace()
+                    logger.fException(it) { "Load more reply failed: [aid=$aid, rpid=$rpid, next=$nextPage]" }
                     hasNext = false
                 }
                 loading = false
