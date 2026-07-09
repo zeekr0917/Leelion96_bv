@@ -5,6 +5,8 @@ import bilibili.app.dynamic.v2.Module
 import bilibili.app.dynamic.v2.ModuleDynamic.ModuleItemCase
 import bilibili.app.dynamic.v2.Paragraph
 import dev.aaa1115910.biliapi.entity.Picture
+import dev.aaa1115910.biliapi.util.convertStringCountToNumberCount
+import dev.aaa1115910.biliapi.util.convertStringTimeToSeconds
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -766,9 +768,9 @@ data class DynamicVideo(
                     .replace("动态视频｜", ""),
                 cover = archive.cover,
                 author = author.name,
-                duration = convertStringTimeToSeconds(archive.durationText),
-                play = convertStringPlayCountToNumberPlayCount(archive.stat.play),
-                danmaku = convertStringPlayCountToNumberPlayCount(archive.stat.danmaku),
+                duration = archive.durationText.convertStringTimeToSeconds(),
+                play = archive.stat.play.convertStringCountToNumberCount(),
+                danmaku = archive.stat.danmaku.convertStringCountToNumberCount(),
                 avatar = author.face,
                 pubTime = author.pubTime
             )
@@ -792,9 +794,9 @@ data class DynamicVideo(
                         title = if (!isDynamicVideo) archive.title else desc!!.text.substring(5),
                         cover = archive.cover,
                         author = author.name,
-                        duration = convertStringTimeToSeconds(archive.coverLeftText1),
-                        play = convertStringPlayCountToNumberPlayCount(archive.coverLeftText2),
-                        danmaku = convertStringPlayCountToNumberPlayCount(archive.coverLeftText3),
+                        duration = archive.coverLeftText1.convertStringTimeToSeconds(),
+                        play = archive.coverLeftText2.convertStringCountToNumberCount(),
+                        danmaku = archive.coverLeftText3.convertStringCountToNumberCount(),
                         avatar = author.face
                     )
                 }
@@ -810,9 +812,9 @@ data class DynamicVideo(
                         title = pgc.title,
                         cover = pgc.cover,
                         author = author.name,
-                        duration = convertStringTimeToSeconds(pgc.coverLeftText1),
-                        play = convertStringPlayCountToNumberPlayCount(pgc.coverLeftText2),
-                        danmaku = convertStringPlayCountToNumberPlayCount(pgc.coverLeftText3),
+                        duration = pgc.coverLeftText1.convertStringTimeToSeconds(),
+                        play = pgc.coverLeftText2.convertStringCountToNumberCount(),
+                        danmaku = pgc.coverLeftText3.convertStringCountToNumberCount(),
                         avatar = author.face
                     )
                 }
@@ -821,33 +823,6 @@ data class DynamicVideo(
             }
         }
     }
-}
-
-private fun convertStringTimeToSeconds(time: String): Int {
-    //部分稿件可能没有时长，Web 接口返回 NaN:NaN:NaN，App 接口返回空字符串
-    if (time.startsWith("NaN") || time.isBlank()) return 0
-
-    val parts = time.split(":")
-    val hours = if (parts.size == 3) parts[0].toInt() else 0
-    val minutes = parts[parts.size - 2].toInt()
-    val seconds = parts[parts.size - 1].toInt()
-    return (hours * 3600) + (minutes * 60) + seconds
-}
-
-//web 接口获取到的是“xx万”，而 grpc 接口获取到的是“xx.x万播放”
-private fun convertStringPlayCountToNumberPlayCount(play: String): Int {
-    if (play.startsWith("-")) return 0
-    runCatching {
-        val number = play
-            .replace("弹幕", "")
-            .replace("观看", "")
-            .replace("播放", "")
-            .substringBefore("万").toFloat()
-        return (if (play.contains("万")) number * 10000 else number).toInt()
-    }.onFailure {
-        println("convert play count [$play] failed: ${it.stackTraceToString()}")
-    }
-    return -1
 }
 
 enum class DynamicType(val webValue: String, val appValue: bilibili.app.dynamic.v2.DynamicType) {

@@ -2,6 +2,7 @@ package dev.aaa1115910.biliapi.entity.ugc
 
 import dev.aaa1115910.biliapi.http.entity.home.RcmdIndexData
 import dev.aaa1115910.biliapi.http.entity.home.RcmdTopData
+import dev.aaa1115910.biliapi.util.convertStringCountToNumberCount
 import dev.aaa1115910.biliapi.util.convertStringTimeToSeconds
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -27,25 +28,8 @@ data class UgcItem(
                 title = rcmdItem.title!!,
                 cover = rcmdItem.cover!!,
                 author = rcmdItem.args.upName ?: "",
-                play = with(rcmdItem.coverLeftText1) {
-                    runCatching {
-                        if (this!!.endsWith("万")) {
-                            (this.substring(0, this.length - 1).toDouble() * 10000).toInt()
-                        } else {
-                            this.toInt()
-                        }
-                    }.getOrDefault(-1)
-                },
-                danmaku = with(rcmdItem.coverLeftText2) {
-                    if (this == null) return@with -1
-                    runCatching {
-                        if (this.endsWith("万")) {
-                            (this.substring(0, this.length - 1).toDouble() * 10000).toInt()
-                        } else {
-                            this.toInt()
-                        }
-                    }.getOrDefault(-1)
-                },
+                play = rcmdItem.coverLeftText1?.convertStringCountToNumberCount() ?: -1,
+                danmaku = rcmdItem.coverLeftText2?.convertStringCountToNumberCount() ?: -1,
                 duration = rcmdItem.coverRightText?.convertStringTimeToSeconds() ?: 0,
                 idx = rcmdItem.idx
             )
@@ -79,7 +63,7 @@ data class UgcItem(
             UgcItem(
                 aid = card.base.param.toLong(),
                 title = card.base.title,
-                duration = convertStringTimeToSeconds(card.coverRightText1),
+                duration = card.coverRightText1.convertStringTimeToSeconds(),
                 author = card.rightDesc1,
                 cover = card.base.cover,
                 play = -1,
@@ -110,14 +94,6 @@ data class UgcItem(
                 danmaku = archive.stat.danmaku
             )
     }
-}
-
-private fun convertStringTimeToSeconds(time: String): Int {
-    val parts = time.split(":")
-    val hours = if (parts.size == 3) parts[0].toInt() else 0
-    val minutes = parts[parts.size - 2].toInt()
-    val seconds = parts[parts.size - 1].toInt()
-    return (hours * 3600) + (minutes * 60) + seconds
 }
 
 /**

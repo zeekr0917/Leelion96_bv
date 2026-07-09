@@ -119,16 +119,16 @@ fun LazyStaggeredGridState.getLane() =
     layoutInfo.visibleItemsInfo.maxOfOrNull { it.lane + 1 }
 
 @Composable
-fun LazyListState.OnBottomReached(
-    loading: Boolean = false,
+private fun OnBottomReached(
+    loading: Boolean,
+    lastVisibleItemIndex: () -> Int?,
+    totalItemsCount: () -> Int,
     loadMore: () -> Unit
 ) {
     val shouldLoadMore = remember {
         derivedStateOf {
-            val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()
-                ?: return@derivedStateOf true
-
-            lastVisibleItem.index >= layoutInfo.totalItemsCount - 5
+            val lastIndex = lastVisibleItemIndex() ?: return@derivedStateOf true
+            lastIndex >= totalItemsCount() - 5
         }
     }
 
@@ -139,47 +139,36 @@ fun LazyListState.OnBottomReached(
             }
     }
 }
+
+@Composable
+fun LazyListState.OnBottomReached(
+    loading: Boolean = false,
+    loadMore: () -> Unit
+) = OnBottomReached(
+    loading = loading,
+    lastVisibleItemIndex = { layoutInfo.visibleItemsInfo.lastOrNull()?.index },
+    totalItemsCount = { layoutInfo.totalItemsCount },
+    loadMore = loadMore
+)
 
 @Composable
 fun LazyGridState.OnBottomReached(
     loading: Boolean = false,
     loadMore: () -> Unit
-) {
-    val shouldLoadMore = remember {
-        derivedStateOf {
-            val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()
-                ?: return@derivedStateOf true
-
-            lastVisibleItem.index >= layoutInfo.totalItemsCount - 5
-        }
-    }
-
-    LaunchedEffect(shouldLoadMore, loading) {
-        snapshotFlow { shouldLoadMore.value }
-            .collect {
-                if (it && !loading) loadMore()
-            }
-    }
-}
+) = OnBottomReached(
+    loading = loading,
+    lastVisibleItemIndex = { layoutInfo.visibleItemsInfo.lastOrNull()?.index },
+    totalItemsCount = { layoutInfo.totalItemsCount },
+    loadMore = loadMore
+)
 
 @Composable
 fun LazyStaggeredGridState.OnBottomReached(
     loading: Boolean = false,
     loadMore: () -> Unit
-) {
-    val shouldLoadMore = remember {
-        derivedStateOf {
-            val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()
-                ?: return@derivedStateOf true
-
-            lastVisibleItem.index >= layoutInfo.totalItemsCount - 5
-        }
-    }
-
-    LaunchedEffect(shouldLoadMore, loading) {
-        snapshotFlow { shouldLoadMore.value }
-            .collect {
-                if (it && !loading) loadMore()
-            }
-    }
-}
+) = OnBottomReached(
+    loading = loading,
+    lastVisibleItemIndex = { layoutInfo.visibleItemsInfo.lastOrNull()?.index },
+    totalItemsCount = { layoutInfo.totalItemsCount },
+    loadMore = loadMore
+)
